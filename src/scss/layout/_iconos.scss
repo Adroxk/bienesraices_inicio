@@ -1,0 +1,20 @@
+@use 'base/variables' as v;
+@use 'base/mixins' as m;
+
+@include m.tablet {
+    
+.icono-nosotros {
+    @include m.grid( v.$columnas, v.$espaciado );
+    }
+}
+
+
+.icono {
+    text-align: center;
+    img {
+        height: 10rem;
+    }
+    h1 {
+        text-transform: uppercase;
+    }
+}
