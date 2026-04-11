@@ -45,7 +45,7 @@ $habitaciones = $propiedad['habitaciones'];
 $baños = $propiedad['wc'];
 $estacionamiento = $propiedad['estacionamiento'];
 $vendedores_id = $propiedad['vendedores_id'] ?? '';  // Usar el operador de fusión de null para evitar errores si no se envía
-$imagen = $propiedad['imagen'];
+$imagenActual = $propiedad['imagen'];
 
 
 
@@ -75,8 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $vendedores_id = mysqli_real_escape_string($db, $_POST['vendedores_id'] ?? ''); // Usar el operador de fusión de null para evitar errores si no se envía
     $creado = date('Y/m/d');
 
-    // Asignar files hacia una variable
-    $imagen = $_FILES['imagen'];
+    $imagenSubida = $_FILES['imagen'] ?? null;
 
 
     if (!$titulo) {
@@ -109,9 +108,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 
 
-    // Validar por tamaño (40m máximo)
+    // Validar por tamaño (1MB máximo) solo si envían archivo nuevo
     $medida = 1000 * 1000; // 1mb
-    if ($imagen['size'] > $medida) {
+    if (is_array($imagenSubida) && ($imagenSubida['size'] ?? 0) > $medida) {
         $errores[] = 'La imagen es muy pesada, debe pesar menos de 1MB';
     }
 
@@ -121,27 +120,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (empty($errores)) {
 
-        // Crear carpeta
-        $carpetaImagenes = '../../imagenes/';
-        if (!is_dir($carpetaImagenes)) {
-            mkdir($carpetaImagenes);
+        if (!is_dir(CARPETA_IMAGENES)) {
+            mkdir(CARPETA_IMAGENES, 0755, true);
         }
 
         $nombreImagen = '';
 
         /** Subida de Archivos */
-        if ($imagen['name']) {
-            // Eliminar la imagen previa
+        if (is_array($imagenSubida) && !empty($imagenSubida['name'])) {
+            if (!empty($propiedad['imagen']) && is_file(CARPETA_IMAGENES . $propiedad['imagen'])) {
+                unlink(CARPETA_IMAGENES . $propiedad['imagen']);
+            }
 
-            unlink($carpetaImagenes . $propiedad['imagen']);
-
-            // Generar un nombre único
-            $nombreImagen = md5(uniqid(rand(), true)) . ".jpg";
-
-
-
-            // Subir la imagen
-            move_uploaded_file($imagen['tmp_name'], $carpetaImagenes . $nombreImagen);
+            $nombreImagen = md5(uniqid((string) rand(), true)) . '.jpg';
+            move_uploaded_file($imagenSubida['tmp_name'], CARPETA_IMAGENES . $nombreImagen);
         } else {
             $nombreImagen = $propiedad['imagen'];
         }
@@ -206,7 +198,9 @@ incluirTemplate('header'); ?>
             <label for="imagen">Imagen:</label>
             <input type="file" id="imagen" accept="image/jpeg, image/png" name="imagen">
 
-            <img src="/imagenes/<?php echo $imagen; ?>" class="imagen-small">
+            <?php if ($imagenActual !== '') : ?>
+            <img src="<?php echo htmlspecialchars(imagen_url($imagenActual), ENT_QUOTES, 'UTF-8'); ?>" class="imagen-small" alt="">
+            <?php endif; ?>
 
             <label for="descripcion">Descripción:</label>
             <textarea id="descripcion" name="descripcion" placeholder="Descripción de la propiedad"><?php echo $descripcion; ?></textarea>

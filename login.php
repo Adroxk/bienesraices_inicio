@@ -1,5 +1,5 @@
 <?php
-require 'includes/config/database.php';
+require 'includes/app.php';
 $db = conectarDB();
 // Auntenticar el usuario
 
@@ -41,6 +41,7 @@ if($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['login'] = true;
 
                 header('Location: /admin');
+                exit;
                 
             } else {
                 $errores[] = "El password es incorrecto";
@@ -54,7 +55,7 @@ if($_SERVER['REQUEST_METHOD'] === 'POST') {
 } 
 
 // Incluye el header
-require 'includes/funciones.php';
+
 incluirTemplate('header'); ?>
 
 <main class="contenedor seccion contenido-centrado">

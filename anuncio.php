@@ -7,8 +7,7 @@
         header('Location: /');
     }
 
-    // Importar la conexion
-    require 'includes/config/database.php';
+    require 'includes/app.php';
     $db = conectarDB();
     // Consultar
     $query = "SELECT * FROM propiedades WHERE id = $id"; // Limite de anuncios a mostrar
@@ -22,14 +21,14 @@
     
     $propiedad = mysqli_fetch_assoc($resultado);
 
-    require 'includes/funciones.php';
+    
     incluirTemplate('header'); ?>
 
  <main class="contenedor seccion contenido-centrado">
      <h1><?php echo $propiedad['titulo'];  ?></h1>
     
          
-         <img loading="lazy" src="/imagenes/<?php echo $propiedad['imagen'];  ?>" alt="Imagen Anuncio">
+         <img loading="lazy" src="<?php echo htmlspecialchars(imagen_url($propiedad['imagen']), ENT_QUOTES, 'UTF-8'); ?>" alt="Imagen Anuncio">
      
 
      <div class="resumen-propiedad">

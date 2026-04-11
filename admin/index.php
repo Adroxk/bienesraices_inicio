@@ -1,13 +1,13 @@
 <?php
 
-require '../includes/funciones.php';
-$auth = estaAutenticado();
+require '../includes/app.php';
 
-if(!$auth) {
-    header('Location: /');
-}
+
+
+estaAutenticado();
+
 // Importar la conexion
-require '../includes/config/database.php';
+
 $db = conectarDB();
 
 // escribir el query
@@ -31,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $resultado = mysqli_query($db, $query);
         $propiedad = mysqli_fetch_assoc($resultado);
 
-        unlink("../imagenes/" . $propiedad['imagen']);
+        unlink(CARPETA_IMAGENES . $propiedad['imagen']);
        
 
         // Eliminar la propiedad
@@ -77,7 +77,7 @@ incluirTemplate('header'); ?>
                     <td><?php echo $propiedad['id']; ?></td>
                     <td><?php echo $propiedad['titulo']; ?></td>
                     <td><?php echo $propiedad['precio']; ?></td>
-                    <td><img src="/imagenes/<?php echo $propiedad['imagen']; ?>" class="imagen-tabla"></td>
+                    <td><img src="<?php echo htmlspecialchars(imagen_url($propiedad['imagen']), ENT_QUOTES, 'UTF-8'); ?>" class="imagen-tabla" alt=""></td>
                     <td>
                         <form method="POST" class="w-100">
                             <input type="hidden" name="id" value="<?php echo $propiedad['id']; ?>">

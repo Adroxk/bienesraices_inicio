@@ -1,7 +1,7 @@
 <?php
 
 function conectarDb() : mysqli{
-    $db = mysqli_connect('localhost', 'root', 'Aguakate135', 'bienesraices_crud');
+    $db = new mysqli('localhost', 'root', 'Aguakate135', 'bienesraices_crud');
 
     $db->set_charset('utf8');
 

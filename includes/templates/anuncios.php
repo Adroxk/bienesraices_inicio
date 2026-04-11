@@ -1,7 +1,7 @@
 <?php
 
-// Importar la conexion
-require __DIR__ . '/../config/database.php';
+
+
 $db = conectarDB();
 // Consultar
 $query = "SELECT * FROM propiedades LIMIT $limite"; // Limite de anuncios a mostrar
@@ -17,7 +17,7 @@ $resultado = mysqli_query($db, $query);
     <?php while ($propiedad = mysqli_fetch_assoc($resultado)):  ?>
         <div class="anuncio">
 
-            <img loading="lazy" src="/imagenes/<?php echo $propiedad['imagen'];  ?>" alt="Imagen Anuncio1" />
+            <img loading="lazy" src="<?php echo htmlspecialchars(imagen_url($propiedad['imagen']), ENT_QUOTES, 'UTF-8'); ?>" alt="Imagen Anuncio1" />
 
 
             <div class="contenido-anuncio">
