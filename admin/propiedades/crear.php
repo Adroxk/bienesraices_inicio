@@ -1,11 +1,15 @@
 <?php
 // Base de datos y conexión
-require '../../includes/config/database.php';
-$auth = estaAutenticado();
+require '../../includes/app.php';
+// require '../../includes/funciones.php';
 
-if(!$auth) {
-    header('Location: /');
-}
+use App\Propiedad;
+use Intervention\Image\Drivers\Gd\Driver;
+use Intervention\Image\ImageManager as Image;
+
+estaAutenticado();
+
+
 
 $db = conectarDb();
 
@@ -30,105 +34,41 @@ $vendedores_id = '';  // Usar el operador de fusión de null para evitar errores
 
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // Sanitizar los datos
 
-    // echo "<pre>";
-    // var_dump($_POST);
-    // echo "</pre>";
+    $archivoImagen = $_FILES['imagen'] ?? null;
 
-    // echo "<pre>";
-    // var_dump($_FILES);
-    // echo "</pre>";
+    $args = $_POST;
+    $args['imagen'] = $archivoImagen;
+    $propiedad = new Propiedad($args);
 
+    $nombreImagen = md5(uniqid((string) rand(), true)) . '.jpg';
 
-    $titulo = mysqli_real_escape_string($db, $_POST['titulo']);
-    $precio = mysqli_real_escape_string($db, $_POST['precio']);
-    $descripcion = mysqli_real_escape_string($db, $_POST['descripcion']);
-    $habitaciones = mysqli_real_escape_string($db, $_POST['habitaciones']);
-    $baños = mysqli_real_escape_string($db, $_POST['wc']);
-    $estacionamiento = mysqli_real_escape_string($db, $_POST['estacionamiento']);
-    $vendedores_id = mysqli_real_escape_string($db, $_POST['vendedores_id'] ?? ''); // Usar el operador de fusión de null para evitar errores si no se envía
-    $creado = date('Y/m/d');
-
-    // Asignar files hacia una variable
-    $imagen = $_FILES['imagen'];
-
-
-    if (!$titulo) {
-        $errores[] = "Debes añadir un titulo";
-    }
-
-    if (!$precio) {
-        $errores[] = "El precio es obligatorio";
-    }
-
-    if (strlen($descripcion) < 50) {
-        $errores[] = "La descripción es obligatoria, al menos 50 caracteres";
-    }
-
-    if (!$habitaciones) {
-        $errores[] = "El número de habitaciones es obligatorio";
-    }
-
-    if (!$baños) {
-        $errores[] = "El número de baños es obligatorio";
-    }
-
-    if (!$estacionamiento) {
-        $errores[] = "El número de estacionamientos es obligatorio";
-    }
-
-    if (!$vendedores_id) {
-        $errores[] = "Elige un vendedor";
-    }
-
-    if (!$imagen['name']) {
-        $errores[] = 'La Imagen es obligatoria';
-    }
-
-    // Validar por tamaño (40m máximo)
-    $medida = 1000 * 1000; // 1mb
-    if ($imagen['size'] > $medida) {
-        $errores[] = 'La imagen es muy pesada, debe pesar menos de 1MB';
-    }
-
-    // echo "<pre>";
-    // var_dump($errores);
-    // echo "</pre>";
+    $errores = $propiedad->validar();
 
     if (empty($errores)) {
-        /** Subida de Archivos */
 
-        // Crear carpeta
-        $carpetaImagenes = '../../imagenes/';
-        if (!is_dir($carpetaImagenes)) {
-            mkdir($carpetaImagenes);
+        if (!is_dir(CARPETA_IMAGENES)) {
+            mkdir(CARPETA_IMAGENES, 0755, true);
         }
 
-        // Generar un nombre único
-        $nombreImagen = md5( uniqid(rand(), true)) . ".jpg";
+        $subidaOk = is_array($archivoImagen)
+            && ($archivoImagen['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK
+            && !empty($archivoImagen['tmp_name'])
+            && is_uploaded_file($archivoImagen['tmp_name']);
 
-     
-
-       // Subir la imagen
-        move_uploaded_file($imagen['tmp_name'], $carpetaImagenes . $nombreImagen ); 
-
-       
-
-        // Insertar en la base de datos
-        $query = " INSERT INTO propiedades (titulo, precio, imagen, descripcion, habitaciones, wc, estacionamiento, creado, vendedores_id) 
-               VALUES ('$titulo', '$precio', '$nombreImagen', '$descripcion', '$habitaciones', '$baños', '$estacionamiento', '$creado', '$vendedores_id') ";
-
-        // echo $query;
-
-        $resultado = mysqli_query($db, $query);
-
-        if ($resultado) {
-            // Redireccionar al usuario.
-            header('location: /admin?resultado=1');
+        if ($subidaOk) {
+            $manager = new Image(Driver::class);
+            $imagen = $manager->read($archivoImagen['tmp_name'])->cover(800, 600);
+            $imagen->save(CARPETA_IMAGENES . $nombreImagen);
+            $propiedad->setImagen($nombreImagen);
         }
+
+        $resultado = $propiedad->guardar();
+
+        header('Location: /admin?resultado=1');
     }
 }
+
 
 
 

@@ -1,6 +1,6 @@
 <?php
 
-require '../../includes/funciones.php';
+require '../../includes/app.php';
 $auth = estaAutenticado();
 
 if(!$auth) {
@@ -15,7 +15,7 @@ if (!$id) {
 }
 
 // Base de datos y conexión
-require '../../includes/config/database.php';
+// require '../../includes/config/database.php';
 
 $db = conectarDb();
 
@@ -41,7 +41,7 @@ $errores = [];
 $titulo = $propiedad['titulo'];
 $precio = $propiedad['precio'];
 $descripcion = $propiedad['descripcion'];
-$habitaciones = $propiedad['habitaciones'];;
+$habitaciones = $propiedad['habitaciones'];
 $baños = $propiedad['wc'];
 $estacionamiento = $propiedad['estacionamiento'];
 $vendedores_id = $propiedad['vendedores_id'] ?? '';  // Usar el operador de fusión de null para evitar errores si no se envía
