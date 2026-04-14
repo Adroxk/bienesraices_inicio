@@ -13,6 +13,7 @@ estaAutenticado();
 
 $db = conectarDb();
 
+$propiedad = new Propiedad;
 // consultar vendedores
 
 $consulta = "SELECT * FROM vendedores";
@@ -21,19 +22,16 @@ $resultado = mysqli_query($db, $consulta);
 // Arreglo con mensajes de error
 $errores = [];
 
-$titulo = '';
-$precio = '';
-$descripcion = '';
-$habitaciones = '';
-$baños = '';
-$estacionamiento = '';
-$vendedores_id = '';  // Usar el operador de fusión de null para evitar errores si no se envía
+  // Usar el operador de fusión de null para evitar errores si no se envía
 
 // Ejecutar el codigo después de que se haya enviado el formulario
 
 
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $propiedad = new Propiedad($_POST);
+
+  
 
     $archivoImagen = $_FILES['imagen'] ?? null;
 
@@ -80,52 +78,16 @@ incluirTemplate('header'); ?>
 
     <a href="/admin" class="boton boton-verde">volver</a>
 
-    <?php foreach ($errores as $error) : ?>
-        <div class="alerta error">
-            <?php echo $error; ?>
-        </div>
-    <?php endforeach; ?>
+    <?php if ($_SERVER['REQUEST_METHOD'] === 'POST') : ?>
+        <?php foreach ($errores as $error) : ?>
+            <div class="alerta error">
+                <?php echo $error; ?>
+            </div>
+        <?php endforeach; ?>
+    <?php endif; ?>
 
     <form class="formulario" method="POST" action="/admin/propiedades/crear.php" enctype="multipart/form-data">
-        <fieldset>
-            <legend>Información General</legend>
-
-            <label for="titulo">Titulo:</label>
-            <input type="text" id="titulo" name="titulo" placeholder="Titulo de la propiedad" value="<?php echo $titulo; ?>">
-
-            <label for="precio">Precio:</label>
-            <input type="number" id="precio" name="precio" placeholder="Precio de la propiedad" value="<?php echo $precio; ?>">
-
-            <label for="imagen">Imagen:</label>
-            <input type="file" id="imagen" accept="image/jpeg, image/png" name="imagen">
-
-            <label for="descripcion">Descripción:</label>
-            <textarea id="descripcion" name="descripcion" placeholder="Descripción de la propiedad"><?php echo $descripcion; ?></textarea>
-        </fieldset>
-
-        <fieldset>
-            <legend>Información Propiedad</legend>
-
-            <label for="habitaciones">Habitaciones:</label>
-            <input type="number" id="habitaciones" name="habitaciones" placeholder="Ej: 3" min="1" max="9" value="<?php echo $habitaciones; ?>">
-
-            <label for="baños">Baños:</label>
-            <input type="number" id="baños" name="wc" placeholder="Ej: 3" min="1" max="9" value="<?php echo $baños; ?>">
-
-            <label for="estacionamiento">Estacionamiento:</label>
-            <input type="number" id="estacionamiento" name="estacionamiento" placeholder="Ej: 3" min="1" max="9" value="<?php echo $estacionamiento; ?>">
-        </fieldset>
-
-        <fieldset>
-            <legend>Vendedor</legend>
-
-            <select name="vendedores_id" id="vendedores_id">
-                <option value="" disabled selected>-- Seleccione --</option>
-                <?php while ($vendedor = mysqli_fetch_assoc($resultado)) : ?>
-                    <option <?php echo $vendedores_id === $vendedor['id'] ? 'selected' : ''; ?> value="<?php echo $vendedor['id']; ?>"><?php echo $vendedor['nombre'] . " " . $vendedor['apellido'];  ?></option>
-                <?php endwhile; ?>
-            </select>
-        </fieldset>
+        <?php include '../../includes/templates/formulario_propiedades.php'; ?>
 
         <input type="submit" value="Crear Propiedad" class="boton boton-verde">
     </form>
