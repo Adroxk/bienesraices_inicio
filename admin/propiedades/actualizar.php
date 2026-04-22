@@ -1,6 +1,8 @@
 <?php
 
 require '../../includes/app.php';
+use App\propiedad;
+
 $auth = estaAutenticado();
 
 if(!$auth) {
@@ -19,14 +21,8 @@ if (!$id) {
 
 $db = conectarDb();
 
+$propiedad = Propiedad::find($id);
 
-// Obtener los datos de la propiedad
-$consulta = "SELECT * FROM propiedades WHERE id = {$id}";
-$resultado = mysqli_query($db, $consulta);
-$propiedad = mysqli_fetch_assoc($resultado);
-// echo "<pre>";
-// var_dump($propiedad);
-// echo "</pre>";
 
 
 // consultar vendedores
@@ -38,14 +34,7 @@ $resultado = mysqli_query($db, $consulta);
 // Arreglo con mensajes de error
 $errores = [];
 
-$titulo = $propiedad['titulo'];
-$precio = $propiedad['precio'];
-$descripcion = $propiedad['descripcion'];
-$habitaciones = $propiedad['habitaciones'];
-$baños = $propiedad['wc'];
-$estacionamiento = $propiedad['estacionamiento'];
-$vendedores_id = $propiedad['vendedores_id'] ?? '';  // Usar el operador de fusión de null para evitar errores si no se envía
-$imagenActual = $propiedad['imagen'];
+
 
 
 
@@ -53,27 +42,15 @@ $imagenActual = $propiedad['imagen'];
 // Ejecutar el codigo después de que se haya enviado el formulario
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // Sanitizar los datos
+ 
+    // Asignar los atributos
+    $args = [];
+    $args['titulo'] = $_POST['titulo'] ?? null;
+    $args['precio'] = $_POST['precio'] ?? null;
 
-    // echo "<pre>";
-    // var_dump($_POST);
-    // echo "</pre>";
+    $propiedad->sincronizar($args);
 
-
-
-    // echo "<pre>";
-    // var_dump($_FILES);
-    // echo "</pre>";
-
-
-    $titulo = mysqli_real_escape_string($db, $_POST['titulo']);
-    $precio = mysqli_real_escape_string($db, $_POST['precio']);
-    $descripcion = mysqli_real_escape_string($db, $_POST['descripcion']);
-    $habitaciones = mysqli_real_escape_string($db, $_POST['habitaciones']);
-    $baños = mysqli_real_escape_string($db, $_POST['wc']);
-    $estacionamiento = mysqli_real_escape_string($db, $_POST['estacionamiento']);
-    $vendedores_id = mysqli_real_escape_string($db, $_POST['vendedores_id'] ?? ''); // Usar el operador de fusión de null para evitar errores si no se envía
-    $creado = date('Y/m/d');
+    debuguear($propiedad);
 
     $imagenSubida = $_FILES['imagen'] ?? null;
 
@@ -186,49 +163,8 @@ incluirTemplate('header'); ?>
     <?php endforeach; ?>
 
     <form class="formulario" method="POST" enctype="multipart/form-data">
-        <fieldset>
-            <legend>Información General</legend>
-
-            <label for="titulo">Titulo:</label>
-            <input type="text" id="titulo" name="titulo" placeholder="Titulo de la propiedad" value="<?php echo $titulo; ?>">
-
-            <label for="precio">Precio:</label>
-            <input type="number" id="precio" name="precio" placeholder="Precio de la propiedad" value="<?php echo $precio; ?>">
-
-            <label for="imagen">Imagen:</label>
-            <input type="file" id="imagen" accept="image/jpeg, image/png" name="imagen">
-
-            <?php if ($imagenActual !== '') : ?>
-            <img src="<?php echo htmlspecialchars(imagen_url($imagenActual), ENT_QUOTES, 'UTF-8'); ?>" class="imagen-small" alt="">
-            <?php endif; ?>
-
-            <label for="descripcion">Descripción:</label>
-            <textarea id="descripcion" name="descripcion" placeholder="Descripción de la propiedad"><?php echo $descripcion; ?></textarea>
-        </fieldset>
-
-        <fieldset>
-            <legend>Información Propiedad</legend>
-
-            <label for="habitaciones">Habitaciones:</label>
-            <input type="number" id="habitaciones" name="habitaciones" placeholder="Ej: 3" min="1" max="9" value="<?php echo $habitaciones; ?>">
-
-            <label for="baños">Baños:</label>
-            <input type="number" id="baños" name="wc" placeholder="Ej: 3" min="1" max="9" value="<?php echo $baños; ?>">
-
-            <label for="estacionamiento">Estacionamiento:</label>
-            <input type="number" id="estacionamiento" name="estacionamiento" placeholder="Ej: 3" min="1" max="9" value="<?php echo $estacionamiento; ?>">
-        </fieldset>
-
-        <fieldset>
-            <legend>Vendedor</legend>
-
-            <select name="vendedores_id" id="vendedores_id">
-                <option value="" disabled selected>-- Seleccione --</option>
-                <?php while ($vendedor = mysqli_fetch_assoc($resultado)) : ?>
-                    <option <?php echo $vendedores_id === $vendedor['id'] ? 'selected' : ''; ?> value="<?php echo $vendedor['id']; ?>"><?php echo $vendedor['nombre'] . " " . $vendedor['apellido'];  ?></option>
-                <?php endwhile; ?>
-            </select>
-        </fieldset>
+        
+    <?php include '../../includes/templates/formulario_propiedades.php'; ?>
 
         <input type="submit" value="Actualizar Propiedad" class="boton boton-verde">
     </form>

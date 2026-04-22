@@ -6,6 +6,7 @@ require '../../includes/app.php';
 use App\Propiedad;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\ImageManager as Image;
+use Intervention\Image\Exceptions\NotWritableException;
 
 estaAutenticado();
 
@@ -20,7 +21,7 @@ $consulta = "SELECT * FROM vendedores";
 $resultado = mysqli_query($db, $consulta);
 
 // Arreglo con mensajes de error
-$errores = [];
+$errores = Propiedad::getErrores();
 
   // Usar el operador de fusión de null para evitar errores si no se envía
 
@@ -49,21 +50,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             mkdir(CARPETA_IMAGENES, 0755, true);
         }
 
+        if (!is_writable(CARPETA_IMAGENES)) {
+            $errores[] = 'La carpeta de imagenes no tiene permisos de escritura.';
+        }
+
         $subidaOk = is_array($archivoImagen)
             && ($archivoImagen['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK
             && !empty($archivoImagen['tmp_name'])
             && is_uploaded_file($archivoImagen['tmp_name']);
 
-        if ($subidaOk) {
-            $manager = new Image(Driver::class);
-            $imagen = $manager->read($archivoImagen['tmp_name'])->cover(800, 600);
-            $imagen->save(CARPETA_IMAGENES . $nombreImagen);
-            $propiedad->setImagen($nombreImagen);
+        if ($subidaOk && empty($errores)) {
+            try {
+                $manager = new Image(Driver::class);
+                $imagen = $manager->read($archivoImagen['tmp_name'])->cover(800, 600);
+                $imagen->save(CARPETA_IMAGENES . $nombreImagen);
+                $propiedad->setImagen($nombreImagen);
+            } catch (NotWritableException $e) {
+                $errores[] = 'No se pudo guardar la imagen. Verifica permisos en la carpeta imagenes.';
+            }
         }
 
-        $resultado = $propiedad->guardar();
+        if (empty($errores)) {
+            $resultado = $propiedad->guardar();
 
-        header('Location: /admin?resultado=1');
+            header('Location: /admin?resultado=1');
+        }
     }
 }
 

@@ -55,3 +55,10 @@ function debuguear($VARIABLE) {
     echo "</pre>";
     exit;
 }
+
+// Escapa el HTML
+
+function s($html) : string {
+    $s = htmlspecialchars($html);
+    return $s;
+}
